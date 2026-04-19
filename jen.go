@@ -150,7 +150,7 @@ type Registry interface {
 	Clone() Registry
 	WithHandlerEntries(entries ...*HandlerEntries) Registry
 	RunFileHandler(f *jen.File, entry any)
-	RunFilePathHandler(path string, entry any)
+	RunFilePathHandler(path string, entry any, opts ...FileOption)
 	RunDirectoryPathHandler(path string, entry any)
 	BuildStatement(stmt *jen.Statement, entry any) *jen.Statement
 }
@@ -254,7 +254,8 @@ func (r *registry) RunDirectoryPathHandler(path string, entry any) {
 }
 
 // RunFilePathHandler verifies and creates necessary directories, ensures the path is a file, and processes the file entry.
-func (r *registry) RunFilePathHandler(path string, entry any) {
+// FileOption values are forwarded to WithFile, controlling the "Code generated" header.
+func (r *registry) RunFilePathHandler(path string, entry any, opts ...FileOption) {
 
 	dir := filepath.Dir(path)
 	_, err := os.Stat(dir)
@@ -278,6 +279,6 @@ func (r *registry) RunFilePathHandler(path string, entry any) {
 	}
 	WithFile(wp.GetPackage(), path, func(f *jen.File) {
 		r.RunFileHandler(f, entry)
-	})
+	}, opts...)
 
 }
