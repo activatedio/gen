@@ -63,15 +63,13 @@ func (s *Set[T]) Clone() *Set[T] {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.ensureEntries()
-	tmp := map[T]struct{}{}
+	tmp := make(map[T]struct{}, len(s.entries))
 
 	for k, v := range s.entries {
 		tmp[k] = v
 	}
 	return &Set[T]{
-		mu:      sync.Mutex{},
-		entries: map[T]struct{}{},
-		frozen:  false,
+		entries: tmp,
 	}
 }
 

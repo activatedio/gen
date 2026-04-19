@@ -41,11 +41,5 @@ func WithFile(pkg, path string, handler func(f *jen.File)) {
 	defer CheckClose(out)
 
 	_, err := out.WriteString(f.GoString())
-	if err != nil {
-
-		f.NoFormat = true
-		_, err = out.WriteString(f.GoString())
-		Check(err)
-	}
-
+	Check(err)
 }

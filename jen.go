@@ -158,17 +158,23 @@ type Registry interface {
 // Clone creates and returns a deep copy of the current registry with its internal storage duplicated.
 func (r *registry) Clone() Registry {
 
-	dh := map[reflect.Type][]entry[DirectoryHandler]{}
+	dh := make(map[reflect.Type][]entry[DirectoryHandler], len(r.directoryHandlers))
 	for k, v := range r.directoryHandlers {
-		dh[k] = v
+		cp := make([]entry[DirectoryHandler], len(v))
+		copy(cp, v)
+		dh[k] = cp
 	}
-	fh := map[reflect.Type][]entry[FileHandler]{}
+	fh := make(map[reflect.Type][]entry[FileHandler], len(r.fileHandlers))
 	for k, v := range r.fileHandlers {
-		fh[k] = v
+		cp := make([]entry[FileHandler], len(v))
+		copy(cp, v)
+		fh[k] = cp
 	}
-	sh := map[reflect.Type][]entry[StatementHandler]{}
+	sh := make(map[reflect.Type][]entry[StatementHandler], len(r.statementHandlers))
 	for k, v := range r.statementHandlers {
-		sh[k] = v
+		cp := make([]entry[StatementHandler], len(v))
+		copy(cp, v)
+		sh[k] = cp
 	}
 
 	return &registry{
@@ -266,15 +272,12 @@ func (r *registry) RunFilePathHandler(path string, entry any) {
 		panic(fmt.Sprintf("path %s is not a file", path))
 	}
 
-	var a any //nolint:staticcheck // ignore SA9003
-	a = entry
-
-	if wp, ok := a.(WithPackage); ok {
-		WithFile(wp.GetPackage(), path, func(f *jen.File) {
-			r.RunFileHandler(f, entry)
-		})
-	} else {
+	wp, ok := entry.(WithPackage)
+	if !ok {
 		panic(fmt.Sprintf("entry %s does not have a GetPackage() string method", reflect.TypeOf(entry).String()))
 	}
+	WithFile(wp.GetPackage(), path, func(f *jen.File) {
+		r.RunFileHandler(f, entry)
+	})
 
 }
